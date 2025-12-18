@@ -1,0 +1,31 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+
+
+class Utils{
+
+
+
+
+
+
+  static void showSnack(BuildContext context, String msg,{int? duration}) {
+    if(duration !=null){
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(msg),
+            duration:  Duration(seconds: duration)
+        ),
+      );
+    }else{
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg),
+        ),
+      );
+    }
+  }
+
+
+
+}

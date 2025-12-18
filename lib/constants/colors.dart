@@ -1,0 +1,54 @@
+
+import 'package:flutter/material.dart';
+
+
+const Color kPrimaryColor = Color(0xff0067d8);
+const Color kSecondaryColor = Color(0xff0067d8);
+const Color kTertiaryColor = Color(0xff7FD1CF);
+const Color kAccentColor = Color(0xffFFD700);          // Yellow for highlights
+const Color kBackgroundColor = Color(0xffF9F9F9);       // Light grey background
+const Color kCardColor = Color(0xffFFFFFF);
+const Color dimGreyColor = Color(0xff667085);
+const Color toastColor = Color(0xc719191b);
+const Color backgroundColor = Color(0xffF5F5F5);
+// === Text Colors ===
+const Color kTextPrimaryColor = Color(0xff1A1A1A);      // Dark grey text
+const Color kTextSecondaryColor = Color(0xff8F8F8F);    // Subtle grey text
+// === Status Colors ===
+const Color kSuccessColor = Color(0xff28A745);          // Green - success
+const Color kErrorColor = Color(0xffDC3545);            // Red - error/danger
+const Color kInactiveColor = Color(0xffC0C0C0);         // Grey - inactive
+const Color kDividerColor = Color(0xffE0E0E0);
+
+
+const Color kTextColor = Color(0xFF2C3E50);// Light grey divider
+
+
+
+const kSecondaryGradient = LinearGradient(
+  colors: [
+    kSecondaryColor,
+    Color(0xffAE64A3)
+  ],
+  begin: Alignment.centerLeft,
+  end: Alignment.centerRight,
+);
+
+
+
+const kPrimaryGradient = LinearGradient(
+  colors: [
+    kPrimaryColor,
+    kTertiaryColor
+  ],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+const kDisabledGradient = LinearGradient(
+  colors: [
+    Color(0xffa8a8a8),
+    Color(0xffa8a8a8),
+  ],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
