@@ -6,7 +6,7 @@ import '../../../constants/colors.dart';
 import '../controller/assessment_controller.dart';
 
 
-Widget buildPageWrapper(AssessmentController c, int pageIndex, String title, String subTitle, Widget content, String sectionName, String stepInfo) {
+Widget buildPageWrapper(AssessmentController c, int pageIndex, String question,Widget content) {
   return SingleChildScrollView(
     child: Column(
       children: [
@@ -16,10 +16,8 @@ Widget buildPageWrapper(AssessmentController c, int pageIndex, String title, Str
           builder: (_) {
             final progress = c.getProgressForPage(pageIndex);
             return SectionProgressCard(
-              title: sectionName,
-              stepInfo: stepInfo,
-              total: progress['total']!,
-              attempted: progress['attempted']!,
+              totalQuestion: progress['total']??0,
+              currentQuestion:  progress['current']??0,
             );
           },
         ),
@@ -29,9 +27,8 @@ Widget buildPageWrapper(AssessmentController c, int pageIndex, String title, Str
           child: Column(
             children: [
               const SizedBox(height: 10),
-              Text(title, style: const TextStyle(color: kPrimaryColor, fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(question, style: const TextStyle(color: kPrimaryColor, fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Text(subTitle, textAlign: TextAlign.center, style:  TextStyle(fontSize: 17,  color: Colors.black87.withAlpha(170) )),
               const SizedBox(height: 30),
               content,
               const SizedBox(height: 30),

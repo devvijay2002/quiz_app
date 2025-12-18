@@ -1,19 +1,19 @@
 import 'dart:convert'; // Required for jsonEncode/jsonDecode
 import 'dart:developer';
+import 'package:cio_instructions/model/QuestionsModel.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../local_storage/local_storage.dart';
-import '../../../model/assessment_model.dart';
+
 
 
 class AssessmentController extends GetxController {
 
-  List<Map<String, dynamic>> questions = [];
+  List<QuestionsModel> questions = [];
 
 
-  AssessmentModel data = AssessmentModel();
 
 
   var currentPageIndex = 0.obs;
@@ -23,7 +23,11 @@ class AssessmentController extends GetxController {
 
 
 
-
+   @override
+  void onInit() {
+    questions= _questionsList.isEmpty?[]:(jsonDecode(_questionsList) as List<dynamic>).map((e) => QuestionsModel.fromJson(e)).toList();
+    super.onInit();
+  }
 
 
 
@@ -33,93 +37,20 @@ class AssessmentController extends GetxController {
     int total = 0;
     int attempted = 0;
 
-    // Logic matching the screenshots structure
-    if (pageIndex == 0) { /// Demographics
-      total = 2;
-      if (data.dob != null) attempted++;
-      if (data.gender != null) attempted++;
-    } else if (pageIndex == 1 ||pageIndex == 2 || pageIndex == 3) { /// Physical 1 (Height/Weight) // Physical 2 (Waist/Hip) // Physical 3 // Vitals
-      total = 3;
-      if ((data.height != null && data.height!.isNotEmpty) && (data.weight != null && data.weight!.isNotEmpty)) attempted++;
+    total = questions.length;
+    attempted =pageIndex+1;
 
-      if ((data.waist != null && data.waist!.isNotEmpty) && (data.hip != null && data.hip!.isNotEmpty)) attempted++;
-
-      if ((data.sysBp != null && data.sysBp!.isNotEmpty)
-        && (data.heartRate != null && data.heartRate!.isNotEmpty)
-       && (data.o2Sat != null && data.o2Sat!.isNotEmpty)
-       && (data.glucose != null && data.glucose!.isNotEmpty)) {
-        attempted++;
-      }
-
-    } else if (pageIndex >= 4 && pageIndex <= 13) { /// Lifestyle
-      if(data.tobaccoStatus?.toLowerCase()=="current" && data.alcoholStatus?.toLowerCase()=="regular"){
-        total = 16;
-      }else if(data.tobaccoStatus?.toLowerCase()=="current"){
-        total=14;
-      }else if(data.alcoholStatus?.toLowerCase()=="regular"){
-        total=13;
-      } else{
-        total=11;
-      }
-      if (data.fruitVegFreq != null) attempted++;
-      if (data.fastFoodFreq != null) attempted++;
-      if (data.sugarDrinkFreq != null) attempted++;
-      if (data.saltIntake != null) attempted++;
-      if (data.exerciseWeekly != null) attempted++;
-      if (data.activityTypes.isNotEmpty) attempted++;
-      attempted++; /// Intensity slider default
-      if (data.tobaccoStatus != null) attempted++;
-      if(data.tobaccoStatus?.toLowerCase()=='current'){
-        if (data.tobaccoDuration != null) attempted++;
-        if (data.tobaccoPerday != null) attempted++;
-        if (data.tobaccoMode != null) attempted++;
-      }
-      if(data.alcoholStatus?.toLowerCase()=='regular'){
-        if (data.alcoholConsumptionDuration != null) attempted++;
-        if (data.alcoholPerweek != null) attempted++;
-      }
-      if (data.alcoholStatus != null) attempted++;
-      if (data.sleepDuration != null) attempted++;
-      if (data.sleepQuality != null) attempted++;
-    } else if (pageIndex >=14 && pageIndex <=15) { /// Medical History
-      total = 4;
-      if (data.conditions.values.any((e) => e['status'] as bool)) attempted++;
-      if (data.familyHeartHistory != null) attempted++;
-      if (data.familyDiabetesHistory != null) attempted++;
-      if (data.familyStrokeHistory != null) attempted++;
-    }  else if (pageIndex == 16) { /// Mental
-      total = 3;
-      if (data.stressLevel != null) attempted++;
-      if (data.depressionSymptoms != null) attempted++;
-      attempted++; /// Mood slider default
-    }
-   log("HealthData for page $pageIndex: $data");
-    return {'total': total, 'attempted': attempted};
+    return {'total': total, 'current': attempted};
   }
 
 
 
-  void setInput(String field, String val) {
-    switch (field) {
-      case 'height': data.height = val; break;
-      case 'weight': data.weight = val; break;
-      case 'waist': data.waist = val; break;
-      case 'hip': data.hip = val; break;
-      case 'sys': data.sysBp = val; break;
-      case 'dia': data.diaBp = val; break;
-      case 'hr': data.heartRate = val; break;
-      case 'o2': data.o2Sat = val; break;
-      case 'gluc': data.glucose = val; break;
-      case 'yrs_duration': data.tobaccoDuration = int.tryParse(val); break;
-      case 'perday': data.tobaccoPerday = int.tryParse(val); break;
-      case 'alc_yrsduration': data.alcoholConsumptionDuration = int.tryParse(val); break;
-      case 'alc_perweek': data.alcoholPerweek = int.tryParse(val); break;
-    }
-    //saveData();
-    update(['input_$field', 'progress_card', 'metrics_calc']);
+  void setInput(String val,quesIndex) {
+    questions[quesIndex].answer=val;
+    update(['page_wrapper']);
   }
 
-  void setChoice(String category, String val) {
+/*  void setChoice(String category, String val) {
     switch (category) {
       case 'veg': data.fruitVegFreq = val; break;
       case 'fast': data.fastFoodFreq = val; break;
@@ -139,11 +70,11 @@ class AssessmentController extends GetxController {
     }
    // saveData();
     update(['choice_$category', 'progress_card']);
-  }
+  }*/
 
 
 
-  var questionsList='''[
+  final _questionsList='''[
   {
     "id": 1,
     "type": "text_input",

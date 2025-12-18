@@ -1,12 +1,7 @@
-import 'dart:convert';
-import 'dart:developer';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../model/assessment_model.dart';
 
 class LocalStorageData {
 
-  static const String _assessmentSuffix = "-assessmentModel";
+/*  static const String _assessmentSuffix = "-assessmentModel";
 
   /// Save Assessment Data
   static Future<void> saveAssessmentData({
@@ -64,5 +59,5 @@ class LocalStorageData {
     } catch (e) {
       log("Error clearing AssessmentModel: ${e.toString()}");
     }
-  }
+  }*/
 }

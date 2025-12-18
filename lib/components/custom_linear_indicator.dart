@@ -3,17 +3,12 @@ import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 
 class SectionProgressCard extends StatelessWidget {
-  final String title;
-  final String stepInfo;
-  final int total;
-  final int attempted;
-
+  final int totalQuestion;
+  final int currentQuestion;
   const SectionProgressCard({
     super.key,
-    required this.title,
-    required this.stepInfo,
-    required this.total,
-    required this.attempted,
+    required this.totalQuestion,
+    required this.currentQuestion,
   });
 
   @override
@@ -28,34 +23,14 @@ class SectionProgressCard extends StatelessWidget {
           BoxShadow(color: Colors.grey.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 4)),
         ],
       ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(title, style: const TextStyle(color: Colors.black, fontSize: 14)),
-              Text(stepInfo, style: const TextStyle(color: kPrimaryColor, fontSize: 14, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(
-              value: total == 0 ? 0 : attempted / total,
-              backgroundColor: kPrimaryColor,
-              valueColor: const AlwaysStoppedAnimation(kPrimaryColor),
-              minHeight: 6,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _buildCountBox("Total", total.toString(), false),
-              const SizedBox(width: 12),
-              _buildCountBox("Attempted", attempted.toString(), true),
-            ],
-          )
-        ],
+      child:ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: LinearProgressIndicator(
+          value: totalQuestion == 0 ? 0 : currentQuestion / totalQuestion,
+          backgroundColor: kPrimaryColor,
+          valueColor: const AlwaysStoppedAnimation(kPrimaryColor),
+          minHeight: 6,
+        ),
       ),
     );
   }
