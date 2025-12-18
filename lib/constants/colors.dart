@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 
-const Color kPrimaryColor = Color(0xff0056b8);
+const Color kPrimaryColor = Color(0xff913a81);
 const Color kSecondaryColor = Color(0xff0152af);
 
 
@@ -39,15 +39,19 @@ const kSecondaryGradient = LinearGradient(
   end: Alignment.centerRight,
 );
 
+// Define your attractive purple colors here
+const Color kNeonPurple = Color(0xff913a81); // Bright primary purple
+const Color kDeepPurple = Color(0xFF483D8B); // Darker shade for gradients
+const Color kLightPurpleBg = Color(0xFFF3F3FB); // Light background for the screen
 
-
-const kPrimaryGradient = LinearGradient(
-  colors: [
-    kPrimaryColor,
-    kSecondaryColor,
-  ],
+const kPrimaryGradient =  LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
+  colors: [
+    Color(0xFF8A7CFF), // Lighter purple
+    kNeonPurple,       // Main neon purple
+    kDeepPurple,       // Deep purple
+  ],
 );
 const kDisabledGradient = LinearGradient(
   colors: [

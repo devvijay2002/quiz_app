@@ -1,13 +1,14 @@
-import 'package:cio_instructions/components/global_app_bar.dart';
 import 'package:cio_instructions/components/kcustom_button.dart';
-import 'package:cio_instructions/components/kcustom_drop_down.dart';
-import 'package:cio_instructions/constants/colors.dart';
 import 'package:cio_instructions/routes/routes.dart';
 import 'package:cio_instructions/screens/dashboard/controller/controller/dashboard_controller.dart';
 import 'package:cio_instructions/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+
+import '../../../constants/colors.dart';
+
+
 
 class DashboardView extends StatefulWidget {
   const DashboardView({super.key});
@@ -19,115 +20,176 @@ class DashboardView extends StatefulWidget {
 class _DashboardViewState extends State<DashboardView> {
   final DashboardController controller = Get.put(DashboardController());
 
-
   Future<bool?> _showExitDialog() async {
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text("Confirm"),
-        content: const Text("Are you sure you want to exit app ?"),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text("Confirm Exit", style: TextStyle(fontWeight: FontWeight.bold, color: kDeepPurple)),
+        content: const Text("Are you sure you want to exit the app?"),
         actions: [
-          Row(
-            children: [
-              Expanded(
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.pop(context, false);
-                  },
-                  child: Text("No", style: TextStyle(fontSize: 14)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: KCustomButton(
-                  verticalPadding: 8,
-                  buttonText: 'Exit',
-                  onTap: () {
-                    SystemNavigator.pop();
-                  },
-                ),
-              ),
-            ],
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("No", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kNeonPurple,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => SystemNavigator.pop(),
+            child: const Text("Exit", style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) async {
-          if (didPop) return;
-
-          final shouldPop = await _showExitDialog()??false;
-          if (shouldPop && context.mounted) {
-            SystemNavigator.pop();
-          }
-        },
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: GlobalAppBar(title: "CIO Instructions",isShowLeadingIcon: false,),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final shouldPop = await _showExitDialog() ?? false;
+        if (shouldPop && context.mounted) {
+          SystemNavigator.pop();
+        }
+      },
+      child: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Scaffold(
+          backgroundColor: kLightPurpleBg,
+          body: SingleChildScrollView(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Name Field
-                _buildNameField(),
-                const SizedBox(height: 20),
+                // 1. Attractive Header Section
+                _buildHeader(),
 
-                // Company Dropdown
-                _buildCompanyDropdown(),
-                const SizedBox(height: 20),
+                // 2. The Form Card (Overlapping the header)
+                Transform.translate(
+                  offset: const Offset(0, -60), // Pull up to overlap
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: kNeonPurple.withOpacity(0.15),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Welcome Details",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey[800],
+                                ),
+                              ),
+                              GetBuilder<DashboardController>(
+                                id: 'otpSection',
+                                builder: (controller) {
+                                  if(controller.isOtpVerified){
+                                    return TextButton(
+                                      onPressed: () {
+                                        controller.cleanDashboardController(isUpdate: true);
+                                      },
+                                        child: Text(
+                                          "Clear",
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.red.shade700,),
+                                      ),
+                                    );
+                                  }
+                                 return SizedBox();
+                                }
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
 
-                // Mobile Field with Send OTP Button
-                _buildMobileFieldWithOtp(),
-                const SizedBox(height: 20),
+                          _buildNameField(),
+                          const SizedBox(height: 20),
+                          _buildCompanyDropdown(),
+                          const SizedBox(height: 20),
+                          _buildMobileFieldWithOtp(),
+                          const SizedBox(height: 20),
 
-                // OTP Field (shown only after OTP is sent)
-                GetBuilder<DashboardController>(
-                  id: 'otpSection',
-                  builder: (ctrl) {
-                    if (ctrl.isOtpSent && !ctrl.isOtpVerified) {
-                      return _buildOtpField();
-                    }
-                    return const SizedBox.shrink();
-                  },
+                          GetBuilder<DashboardController>(
+                            id: 'otpSection',
+                            builder: (ctrl) {
+                              if (ctrl.isOtpSent && !ctrl.isOtpVerified) {
+                                return _buildOtpField();
+                              }
+                              return const SizedBox.shrink();
+                            },
+                          ),
+
+                          GetBuilder<DashboardController>(
+                            id: 'successMessage',
+                            builder: (ctrl) {
+                              if (ctrl.isOtpVerified) {
+                                return _buildSuccessMessage();
+                              }
+                              return const SizedBox.shrink();
+                            },
+                          ),
+
+                          const SizedBox(height: 30),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: kNeonPurple,
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                elevation: 4,
+                                shadowColor: kNeonPurple.withOpacity(0.4),
+                              ),
+                              onPressed: () {
+                                if (controller.name.isEmpty) {
+                                  Utils.showSnack(context, "Please enter name");
+                                  return;
+                                }
+                                if (controller.selectedCompany.isEmpty) {
+                                  Utils.showSnack(context, "Please select company");
+                                  return;
+                                }
+                                Navigator.pushNamed(context, Routes.assessmentScreen);
+                              },
+                              child: const Text(
+                                "Next Step",
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-
-                // Success Message (shown after OTP verification)
-                GetBuilder<DashboardController>(
-                  id: 'successMessage',
-                  builder: (ctrl) {
-                    if (ctrl.isOtpVerified) {
-                      return _buildSuccessMessage();
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
-                SizedBox(height: 30,),
-                KCustomButton(
-                  buttonText: "Next",
-                  verticalPadding: 12,
-                  horizontalPadding: 20,
-                  radius: 12,
-                  onTap:() {
-                  if(controller.name.isEmpty){
-                    Utils.showSnack(context, "Please enter name");
-                    return;
-                  }
-                  if(controller.selectedCompany.isEmpty ){
-                    Utils.showSnack(context, "Please select company");
-                    return;
-                  }
-                  Navigator.pushNamed(context, Routes.assessmentScreen);
-                  },
-                  // Add disabled styling if needed
-                )
               ],
             ),
           ),
@@ -136,376 +198,219 @@ class _DashboardViewState extends State<DashboardView> {
     );
   }
 
-  // Name Field Widget
-  Widget _buildNameField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Name*',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.black87,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextFormField(
-          onChanged: controller.updateName,
-          decoration: InputDecoration(
-            hintText: 'Enter your name',
-            hintStyle: TextStyle(color: Colors.grey[500],fontSize: 14),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey[300]!),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey[300]!),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: kPrimaryColor, width: 1),
+  // --- Header Builder ---
+  Widget _buildHeader() {
+    return Container(
+      width: double.infinity,
+      height: 230,
+      decoration: const BoxDecoration(
+        gradient:kPrimaryGradient,
+      ),
+      child: Stack(
+        children: [
+          // Decorative circle 1
+          Positioned(
+            top: -50,
+            right: -50,
+            child: Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
             ),
           ),
-        ),
-      ],
+          // Decorative circle 2
+          Positioned(
+            bottom: 40,
+            left: -30,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.05),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 60.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    Text(
+                      "Let's Play",
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      "Fill in your details to begin",
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+                // Initials Circle
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(
+                    color: Colors.white24,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const CircleAvatar(
+                    radius: 24,
+                    backgroundColor: Colors.white,
+                    child: Text(
+                      "CIO",
+                      style: TextStyle(
+                          color: kNeonPurple,
+                          fontWeight: FontWeight.bold
+                      ),
+                    ),
+                  ),
+                )
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  // Company Dropdown Widget
+  // Name Field
+  Widget _buildNameField() {
+    return _buildLabeledField(
+      label: 'Name',
+      isRequired: false,
+      child: _buildTextField(
+        hint: 'Enter your name',
+        controller: controller.nameController,
+        onChanged: controller.updateName,
+      ),
+    );
+  }
+
+  // Company Field
   Widget _buildCompanyDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Company Name*',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.black87,
-            fontWeight: FontWeight.w500,
+    return _buildLabeledField(
+      label: 'Company Name',
+      isRequired: false,
+      child: _buildTextField(
+        hint: 'Enter Company Name',
+        controller: controller.companyController,
+        onChanged: (value) => controller.selectedCompany = value,
+      ),
+    );
+  }
+
+  // Mobile & OTP
+  Widget _buildMobileFieldWithOtp() {
+    return _buildLabeledField(
+      label: 'Mobile Number',
+      isRequired: false,
+      child: Row(
+        children: [
+          Expanded(
+            child: GetBuilder<DashboardController>(
+              id: 'mobileField',
+              builder: (ctrl) => _buildTextField(
+                hint: '10-digit mobile',
+                inputType: TextInputType.phone,
+                isEnabled: !ctrl.isOtpVerified,
+                controller: controller.mobileController,
+                onChanged: controller.updateMobile,
+                formatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        GetBuilder<DashboardController>(
-          builder: (ctrl) => KCustomDropDown(
-            isFilled: true,
-            filledColor: Colors.white,
-            hintText:'Select your company',
-            initialSelection: ctrl.selectedCompany.isEmpty
-                ? null
-                : ctrl.selectedCompany,
-            dropdownMenuEntries: ctrl.companies.map((String company) {
-              return DropdownMenuEntry<String>(value: company, label: company);
-            }).toList(),
-            onSelect: (companyName) {
-              controller.updateCompany(companyName.toString());
+          const SizedBox(width: 12),
+          GetBuilder<DashboardController>(
+            id: 'sendOtpButton',
+            builder: (ctrl) {
+              if (ctrl.isOtpVerified) {
+                return Container(
+                  height: 52,
+                  width: 52,
+                  decoration: BoxDecoration(
+                    color: Colors.green.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.green),
+                  ),
+                  child: const Icon(Icons.check, color: Colors.green),
+                );
+              }
+              return SizedBox(
+                height: 52,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ctrl.isMobileValid ? kNeonPurple : Colors.grey[300],
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    elevation: 0,
+                  ),
+                  onPressed:() =>  ctrl.isMobileValid ? controller.sendOtp(context: context) : null,
+                  child: Text(ctrl.isOtpSent ? "Resend" : "Send"),
+                ),
+              );
             },
           ),
-          /*DropdownButtonFormField<String>(
-            initialValue: ctrl.selectedCompany.isEmpty
-                ? null
-                : ctrl.selectedCompany,
-            hint: const Text('Select your company'),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey[300]!),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey[300]!),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: kPrimaryColor, width: 2),
-              ),
-            ),
-            items: ctrl.companies.map((String company) {
-              return DropdownMenuItem<String>(
-                value: company,
-                child: Text(company),
-              );
-            }).toList(),
-            onChanged: controller.updateCompany,
-          ),*/
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  // Mobile Field with Send OTP Button
-  /*Widget _buildMobileFieldWithOtp() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Mobile Number',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: GetBuilder<DashboardController>(
-                id: 'mobileField',
-                builder: (ctrl) => TextFormField(
-                  onChanged: controller.updateMobile,
-                  keyboardType: TextInputType.phone,
-                  enabled: !ctrl.isOtpVerified,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(10),
-                  ],
-                  decoration: InputDecoration(
-                    hintText: 'Enter mobile number',
-                    hintStyle: TextStyle(color: Colors.grey[500]),
-                    filled: true,
-                    fillColor: ctrl.isOtpVerified
-                        ? Colors.grey[200]
-                        : Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: kPrimaryColor,
-                        width: 2,
-                      ),
-                    ),
-                    disabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            GetBuilder<DashboardController>(
-              id: 'sendOtpButton',
-              builder: (ctrl) => !ctrl.isOtpVerified
-                  ? SizedBox(
-                      height: 50,
-                      child: KCustomButton(
-                        buttonText: ctrl.isOtpSent ? "Resend" : "Send OTP",
-                        verticalPadding: 0,
-                        horizontalPadding: 20,
-                        radius: 12,
-                        onTap: controller.sendOtp,
-                      ),
-                    )
-                  : Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: kSuccessColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.check_circle,
-                        color: Colors.white,
-                        size: 26,
-                      ),
-                    ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }*/
-// Replace _buildMobileFieldWithOtp() method
-  Widget _buildMobileFieldWithOtp() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Mobile Number (Optional)',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.black87,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: GetBuilder<DashboardController>(
-                id: 'mobileField',
-                builder: (ctrl) => TextFormField(
-                  onChanged: controller.updateMobile,
-                  keyboardType: TextInputType.phone,
-                  enabled: !ctrl.isOtpVerified,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(10),
-                  ],
-                  decoration: InputDecoration(
-                    hintText: 'Enter mobile number',
-                    hintStyle: TextStyle(color: Colors.grey[500],fontSize: 14),
-                    filled: true,
-                    fillColor: ctrl.isOtpVerified
-                        ? Colors.grey[200]
-                        : Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: kPrimaryColor,
-                        width: 1,
-                      ),
-                    ),
-                    disabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(width: 10),
-            GetBuilder<DashboardController>(
-              id: 'sendOtpButton',
-              builder: (ctrl) => !ctrl.isOtpVerified
-                  ? KCustomButton(
-                    buttonText: ctrl.isOtpSent ? "Resend" : "Send OTP",
-                    verticalPadding: 12,
-                    horizontalPadding: 20,
-                    buttonColor: ctrl.isMobileValid ? kPrimaryColor: Colors.grey,
-                    radius: 12,
-                    onTap: ctrl.isMobileValid ? controller.sendOtp : null,
-                    // Add disabled styling if needed
-                  )
-                  : Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: kSuccessColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.check_circle,
-                  color: Colors.white,
-                  size: 26,
-                ),
-              ),
-            ),
-
-
-          ],
-        ),
-
-      ],
-    );
-  }
-
-
-  // OTP Field Widget
   Widget _buildOtpField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Enter OTP',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: FontWeight.w500,
-          ),
+          'Verification Code',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.grey),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
-              flex: 2,
-              child: TextFormField(
+              child: _buildTextField(
+                hint: '******',
+                inputType: TextInputType.number,
+                controller: controller.otpController,
                 onChanged: controller.updateOtp,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
+                formatters: [
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
                 ],
-                decoration: InputDecoration(
-                  hintText: 'Enter 6 digit OTP',
-                  hintStyle: TextStyle(color: Colors.grey[500]),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey[300]!),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey[300]!),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: kPrimaryColor,
-                      width: 2,
-                    ),
-                  ),
-                ),
+                textAlign: TextAlign.center,
+                letterSpacing: 2.0,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             SizedBox(
-              height: 50,
-              child: KCustomButton(
-                buttonText: "Verify",
-                verticalPadding: 0,
-                horizontalPadding: 30,
-                radius: 12,
-                onTap: controller.verifyOtp,
+              height: 52,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: kNeonPurple,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => controller.verifyOtp(context: context),
+                child: const Text("Verify"),
               ),
             ),
           ],
@@ -515,35 +420,84 @@ class _DashboardViewState extends State<DashboardView> {
     );
   }
 
-  // Success Message Widget
+  // --- Helper Widgets for Consistency ---
+
+  Widget _buildLabeledField({required String label, required bool isRequired, required Widget child}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87)),
+            if (isRequired) const Text(' *', style: TextStyle(color: Colors.red)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        child,
+      ],
+    );
+  }
+
+  Widget _buildTextField({
+    required String hint,
+    TextEditingController? controller,
+    Function(String)? onChanged,
+    TextInputType inputType = TextInputType.text,
+    List<TextInputFormatter>? formatters,
+    bool isEnabled = true,
+    TextAlign textAlign = TextAlign.start,
+    double? letterSpacing,
+    Widget? suffix,
+  }) {
+    final outline =OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: kNeonPurple, width: 0.5),
+    );
+    return TextFormField(
+      controller: controller,
+      onChanged: onChanged,
+      keyboardType: inputType,
+      inputFormatters: formatters,
+      enabled: isEnabled,
+      textAlign: textAlign,
+      style: TextStyle(letterSpacing: letterSpacing, fontWeight: FontWeight.w500),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14, letterSpacing: 0),
+        filled: true,
+        fillColor: isEnabled ? Colors.grey[100] : Colors.grey[200],
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        suffix: suffix,
+        border: outline,
+        enabledBorder:outline,
+        focusedBorder: outline,
+      ),
+    );
+  }
+
   Widget _buildSuccessMessage() {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kSuccessColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kSuccessColor, width: 2),
+        color: Colors.green.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.green.withOpacity(0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: kSuccessColor, size: 30),
-          const SizedBox(width: 16),
+          const Icon(Icons.check_circle, color: Colors.green),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Verification Successful!',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: kSuccessColor,
-                  ),
+                  'Verified Successfully',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
                 ),
-                const SizedBox(height: 4),
                 Text(
-                  'Details saved for ${controller.name}',
-                  style: const TextStyle(fontSize: 14, color: Colors.black87),
+                  'Welcome, ${controller.name}',
+                  style: TextStyle(fontSize: 13, color: Colors.green[800]),
                 ),
               ],
             ),

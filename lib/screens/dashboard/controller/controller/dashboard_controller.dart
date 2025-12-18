@@ -1,8 +1,16 @@
 import 'package:cio_instructions/model/cio_model.dart';
+import 'package:cio_instructions/utils/utils.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 class DashboardController extends GetxController{
   CIOModel cioModel=CIOModel();
+
+  // Text editing controllers
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController companyController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
+  final TextEditingController otpController = TextEditingController();
 
   // Form fields
   String name = '';
@@ -13,6 +21,7 @@ class DashboardController extends GetxController{
   // OTP state
   bool isOtpSent = false;
   bool isOtpVerified = false;
+  bool isLoading =false;
 
   // Company list
   final List<String> companies = [
@@ -57,12 +66,12 @@ class DashboardController extends GetxController{
   }
 
   // Send OTP
-  Future<void> sendOtp() async {
+  Future<void> sendOtp({required BuildContext context}) async {
+    FocusScope.of(context).unfocus();
     if (mobile.isEmpty || mobile.length < 10) {
-      Get.snackbar(
-        'Error',
+      Utils.showSnack(
+         Get.context!,
         'Please enter a valid mobile number',
-        snackPosition: SnackPosition.BOTTOM,
       );
       return;
     }
@@ -74,7 +83,8 @@ class DashboardController extends GetxController{
   }
 
   // Verify OTP
-  Future<void> verifyOtp() async {
+  Future<void> verifyOtp({required BuildContext context}) async {
+    FocusScope.of(context).unfocus();
     if (otp.isEmpty || otp.length < 4) {
 
       return;
@@ -96,22 +106,14 @@ class DashboardController extends GetxController{
 
       update(['otpSection', 'sendOtpButton', 'mobileField', 'successMessage']);
 
-      Get.snackbar(
-        'Success',
-        'OTP verified successfully',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     } else {
-      Get.snackbar(
-        'Error',
-        'Invalid OTP',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+
     }
   }
 
   // Reset OTP state
   void resetOtp() {
+    FocusScope.of(Get.context!).unfocus();
     isOtpSent = false;
     isOtpVerified = false;
     otp = '';
@@ -119,7 +121,7 @@ class DashboardController extends GetxController{
   }
 
 
-  void cleanDashboardController(){
+  void cleanDashboardController({bool isUpdate=false}){
     name = '';
     selectedCompany = '';
     mobile = '';
@@ -127,5 +129,25 @@ class DashboardController extends GetxController{
     isOtpSent = false;
     isOtpVerified = false;
     cioModel=CIOModel();
+
+    // Clear text editing controllers
+    nameController.clear();
+    companyController.clear();
+    mobileController.clear();
+    otpController.clear();
+
+    if(isUpdate){
+      update(['nameField', 'companyDropdown', 'mobileField', 'otpSection', 'sendOtpButton', 'successMessage', 'otpField']);
+    }
+  }
+
+  @override
+  void onClose() {
+    // Dispose controllers when the controller is destroyed
+    nameController.dispose();
+    companyController.dispose();
+    mobileController.dispose();
+    otpController.dispose();
+    super.onClose();
   }
 }
