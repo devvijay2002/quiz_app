@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cio_instructions/model/cio_model.dart';
 import 'package:cio_instructions/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
@@ -21,7 +23,8 @@ class DashboardController extends GetxController{
   // OTP state
   bool isOtpSent = false;
   bool isOtpVerified = false;
-  bool isLoading =false;
+  bool isSendingOtp =false;
+  bool isVerifyingOtp =false;
 
   // Company list
   final List<String> companies = [
@@ -68,6 +71,7 @@ class DashboardController extends GetxController{
   // Send OTP
   Future<void> sendOtp({required BuildContext context}) async {
     FocusScope.of(context).unfocus();
+    if(isSendingOtp)return;
     if (mobile.isEmpty || mobile.length < 10) {
       Utils.showSnack(
          Get.context!,
@@ -75,11 +79,20 @@ class DashboardController extends GetxController{
       );
       return;
     }
+   log('sent otp called');
 
-    // Simulate OTP sending
-    await Future.delayed(const Duration(seconds: 1));
-    isOtpSent = true;
-    update(['otpSection', 'sendOtpButton']);
+    try{
+      isSendingOtp=true;
+
+      update(['otpSection', 'sendOtpButton']);
+      await Future.delayed(const Duration(seconds: 1));
+      isOtpSent = true;
+    }catch(e){
+      log("error $e");
+    }finally{
+      isSendingOtp=false;
+      update(['otpSection', 'sendOtpButton']);
+    }
   }
 
   // Verify OTP
@@ -89,26 +102,34 @@ class DashboardController extends GetxController{
 
       return;
     }
+    log('verify otp called');
+    if(isVerifyingOtp)return;
 
-    // Simulate OTP verification (in real app, verify with backend)
-    await Future.delayed(const Duration(seconds: 1));
+     try{
+       isVerifyingOtp=true;
+       update(['otpSection']);
+       // Simulate OTP verification (in real app, verify with backend)
+       await Future.delayed(const Duration(seconds: 5));
 
-    // For demo, accept any 4-6 digit OTP
-    if (otp.length >= 4) {
-      isOtpVerified = true;
+       // For demo, accept any 4-6 digit OTP
+       if (otp.length >= 4) {
+         isOtpVerified = true;
 
-      // Save to CIO Model
-      cioModel = CIOModel(
-        name: name,
-        companyName: selectedCompany,
-        mobile: mobile,
-      );
+         // Save to CIO Model
+         cioModel = CIOModel(
+           name: name,
+           companyName: selectedCompany,
+           mobile: mobile,
+         );
+       }
+     }catch(e) {
+     log("error $e");
+     }finally {
+       isVerifyingOtp = false;
+       update(['otpSection', 'sendOtpButton', 'mobileField', 'successMessage']);
+     }
 
-      update(['otpSection', 'sendOtpButton', 'mobileField', 'successMessage']);
 
-    } else {
-
-    }
   }
 
   // Reset OTP state

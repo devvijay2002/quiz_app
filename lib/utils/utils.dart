@@ -9,7 +9,10 @@ class Utils{
 
 
 
-  static void showSnack(BuildContext context, String msg,{int? duration}) {
+  static void showSnack(BuildContext? context, String msg,{int? duration}) {
+    if (context == null) {
+      return;
+    }
     if(duration !=null){
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

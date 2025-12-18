@@ -134,7 +134,7 @@ class _DashboardViewState extends State<DashboardView> {
                             id: 'otpSection',
                             builder: (ctrl) {
                               if (ctrl.isOtpSent && !ctrl.isOtpVerified) {
-                                return _buildOtpField();
+                                return _buildOtpField(ctr: ctrl);
                               }
                               return const SizedBox.shrink();
                             },
@@ -165,14 +165,25 @@ class _DashboardViewState extends State<DashboardView> {
                                 shadowColor: kNeonPurple.withOpacity(0.4),
                               ),
                               onPressed: () {
-                                if (controller.name.isEmpty) {
-                                  Utils.showSnack(context, "Please enter name");
+
+                                if (controller.mobileController.text.isEmpty) {
+                                  Utils.showSnack(context, "Please enter mobile number");
                                   return;
                                 }
-                                if (controller.selectedCompany.isEmpty) {
-                                  Utils.showSnack(context, "Please select company");
-                                  return;
-                                }
+                                var reqBody ={
+                                  "first_name": controller.nameController.text,
+                                  "last_name": "",
+                                  "email": "",
+                                  "mobile": controller.mobileController.text,
+                                  "form_submission": {
+                                    "form_id": 12,
+                                    "submitted_at": "2025-12-17T15:30:00",
+                                    "questions": [
+
+                                    ]
+                                  }
+                                };
+
                                 Navigator.pushNamed(context, Routes.assessmentScreen);
                               },
                               child: const Text(
@@ -356,16 +367,26 @@ class _DashboardViewState extends State<DashboardView> {
                 );
               }
               return SizedBox(
-                height: 52,
+                height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ctrl.isMobileValid ? kNeonPurple : Colors.grey[300],
+                    backgroundColor: ctrl.isMobileValid && !ctrl.isSendingOtp ? kNeonPurple : Colors.grey[200],
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                   ),
                   onPressed:() =>  ctrl.isMobileValid ? controller.sendOtp(context: context) : null,
-                  child: Text(ctrl.isOtpSent ? "Resend" : "Send"),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ctrl.isSendingOtp ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: Center(child: CircularProgressIndicator(color: Colors.black87,strokeWidth: 2),))
+                        : Text(ctrl.isOtpSent ? "Resend" : "Send",style: TextStyle( color:  ctrl.isMobileValid && !ctrl.isSendingOtp ? Colors.white : Colors.black87),),
+
+                    ],
+                  ),
                 ),
               );
             },
@@ -375,7 +396,7 @@ class _DashboardViewState extends State<DashboardView> {
     );
   }
 
-  Widget _buildOtpField() {
+  Widget _buildOtpField({required DashboardController ctr}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -405,12 +426,12 @@ class _DashboardViewState extends State<DashboardView> {
               height: 52,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kNeonPurple,
+                  backgroundColor: ctr.isVerifyingOtp?Colors.grey[300]:kNeonPurple,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
                 onPressed: () => controller.verifyOtp(context: context),
-                child: const Text("Verify"),
+                child: ctr.isVerifyingOtp?SizedBox(height: 20,width: 20,child: CircularProgressIndicator(color: Colors.black87,strokeWidth: 2,),):const Text("Verify"),
               ),
             ),
           ],
