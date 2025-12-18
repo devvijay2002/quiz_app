@@ -25,8 +25,13 @@ class AssessmentController extends GetxController {
 
    @override
   void onInit() {
-    questions= _questionsList.isEmpty?[]:(jsonDecode(_questionsList) as List<dynamic>).map((e) => QuestionsModel.fromJson(e)).toList();
+     initializeQuestions();
     super.onInit();
+  }
+
+  void initializeQuestions() async {
+     questions.clear();
+     questions= _questionsList.isEmpty?[]:(jsonDecode(_questionsList) as List<dynamic>).map((e) => QuestionsModel.fromJson(e)).toList();
   }
 
 

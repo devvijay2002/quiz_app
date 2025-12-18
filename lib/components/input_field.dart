@@ -76,6 +76,7 @@ class _InputFieldState extends State<InputField> {
           keyboardType: TextInputType.number,
           onChanged: widget.onChanged,
           maxLength: 5,
+          maxLines: 2,
           onTap: widget.onTap,
           readOnly: widget.onTap != null,
           inputFormatters: [

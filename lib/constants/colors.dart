@@ -2,8 +2,11 @@
 import 'package:flutter/material.dart';
 
 
-const Color kPrimaryColor = Color(0xff0067d8);
-const Color kSecondaryColor = Color(0xff0067d8);
+const Color kPrimaryColor = Color(0xff0056b8);
+const Color kSecondaryColor = Color(0xff0056b8);
+
+
+
 const Color kTertiaryColor = Color(0xff7FD1CF);
 const Color kAccentColor = Color(0xffFFD700);          // Yellow for highlights
 const Color kBackgroundColor = Color(0xffF9F9F9);       // Light grey background

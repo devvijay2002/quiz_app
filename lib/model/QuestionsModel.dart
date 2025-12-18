@@ -22,4 +22,15 @@ class QuestionsModel {
       choices: List<String>.from(json['choices'] ?? []),
     );
   }
+
+  @override
+  String toString() {
+    return 'QuestionsModel('
+        'id: $id, '
+        'type: $type, '
+        'question: $question, '
+        'answer: $answer, '
+        'choices: $choices'
+        ')';
+  }
 }
