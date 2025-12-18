@@ -85,6 +85,7 @@ class AssessmentController extends GetxController {
     "type": "text_input",
     "question": "What is the primary goal of your IT strategy for the upcoming fiscal year?",
     "answer": "",
+    "icon":"",
     "choices": []
   },
   {
@@ -92,6 +93,7 @@ class AssessmentController extends GetxController {
     "type": "single_choice",
     "question": "Which cybersecurity framework is your organization currently aligned with?",
     "answer": "",
+    "icon":"",
     "choices": [
       "NIST",
       "ISO 27001",
@@ -104,6 +106,7 @@ class AssessmentController extends GetxController {
     "type": "single_choice",
     "question": "What percentage of the IT budget is allocated to innovation versus maintenance?",
     "answer": "",
+    "icon":"",
     "choices": [
       "Less than 10%",
       "10% - 30%",
@@ -116,6 +119,7 @@ class AssessmentController extends GetxController {
     "type": "text_input",
     "question": "Describe your current disaster recovery time objective (RTO).",
     "answer": "",
+    "icon":"",
     "choices": []
   },
   {
@@ -123,6 +127,7 @@ class AssessmentController extends GetxController {
     "type": "single_choice",
     "question": "How is the IT department structured regarding cloud adoption?",
     "answer": "",
+    "icon":"",
     "choices": [
       "Fully On-Premise",
       "Hybrid Cloud",
@@ -132,9 +137,10 @@ class AssessmentController extends GetxController {
   },
   {
     "id": 6,
-    "type": "multiple_choice",
+    "type": "single_choice",
     "question": "Which of the following emerging technologies are you piloting? (Select all that apply)",
     "answer": "",
+    "icon":"",
     "choices": [
       "Generative AI / LLMs",
       "Blockchain",

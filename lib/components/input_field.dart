@@ -73,7 +73,7 @@ class _InputFieldState extends State<InputField> {
         const SizedBox(height: 10),
         TextFormField(
           controller: _controller,
-          keyboardType: TextInputType.number,
+          keyboardType: TextInputType.text,
           onChanged: widget.onChanged,
           maxLength: 5,
           maxLines: 2,

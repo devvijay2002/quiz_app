@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 
 const Color kPrimaryColor = Color(0xff0056b8);
-const Color kSecondaryColor = Color(0xff0056b8);
+const Color kSecondaryColor = Color(0xff0152af);
 
 
 
@@ -27,11 +27,13 @@ const Color kDividerColor = Color(0xffE0E0E0);
 const Color kTextColor = Color(0xFF2C3E50);// Light grey divider
 
 
-
+const kRadialGradient = RadialGradient(
+  colors: [kSecondaryColor, kPrimaryColor],
+);
 const kSecondaryGradient = LinearGradient(
   colors: [
+    kPrimaryColor,
     kSecondaryColor,
-    Color(0xffAE64A3)
   ],
   begin: Alignment.centerLeft,
   end: Alignment.centerRight,
@@ -42,7 +44,7 @@ const kSecondaryGradient = LinearGradient(
 const kPrimaryGradient = LinearGradient(
   colors: [
     kPrimaryColor,
-    kTertiaryColor
+    kSecondaryColor,
   ],
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
