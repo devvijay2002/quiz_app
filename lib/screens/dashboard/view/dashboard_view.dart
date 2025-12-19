@@ -162,7 +162,7 @@ class _DashboardViewState extends State<DashboardView> {
                           _buildMobileFieldWithOtp(),
                           const SizedBox(height: 20),
 
-                          GetBuilder<DashboardController>(
+                     /*     GetBuilder<DashboardController>(
                             id: 'otpSection',
                             builder: (ctrl) {
                               if (ctrl.isOtpSent && !ctrl.isOtpVerified) {
@@ -170,7 +170,7 @@ class _DashboardViewState extends State<DashboardView> {
                               }
                               return const SizedBox.shrink();
                             },
-                          ),
+                          ),*/
 
                           GetBuilder<DashboardController>(
                             id: 'successMessage',
@@ -200,12 +200,13 @@ class _DashboardViewState extends State<DashboardView> {
                                     shadowColor: kNeonPurple.withOpacity(0.4),
                                   ),
                                   onPressed: ()async {
+                                    FocusScope.of(context).unfocus();
                                     if(controller.isSubmitting)return;
                                     if (controller.mobileController.text.isEmpty) {
                                       Utils.showSnack(context, "Please enter mobile number");
                                       return;
                                     }
-                                    log("cioModel ${controller.cioModel}");
+
                                     try{
                                       controller.isSubmitting=true;
                                       controller.update(['nextButton']);
@@ -230,12 +231,12 @@ class _DashboardViewState extends State<DashboardView> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Text(
+                                       Text(
                                         "Next Step",
                                         style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.white
+                                            color:controller.isSubmitting?Colors.black87: Colors.white
                                         ),
                                       ),
 
@@ -395,7 +396,7 @@ class _DashboardViewState extends State<DashboardView> {
               builder: (ctrl) => _buildTextField(
                 hint: '10-digit mobile',
                 inputType: TextInputType.phone,
-                isEnabled: !ctrl.isOtpVerified,
+               // isEnabled: !ctrl.isOtpVerified,
                 controller: controller.mobileController,
                 onChanged:(value) =>  controller.updateMobile(value),
                 formatters: [
@@ -405,7 +406,7 @@ class _DashboardViewState extends State<DashboardView> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+         /* const SizedBox(width: 12),
           GetBuilder<DashboardController>(
             id: 'sendOtpButton',
             builder: (ctrl) {
@@ -445,7 +446,7 @@ class _DashboardViewState extends State<DashboardView> {
                 ),
               );
             },
-          ),
+          ),*/
         ],
       ),
     );

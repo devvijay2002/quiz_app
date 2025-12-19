@@ -1,13 +1,12 @@
 import 'dart:developer';
 
-import 'package:cio_instructions/model/cio_model.dart';
 import 'package:cio_instructions/service/assessment_api.dart';
 import 'package:cio_instructions/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 class DashboardController extends GetxController{
-  CIOModel cioModel=CIOModel();
+
 
   // Text editing controllers
   final TextEditingController nameController = TextEditingController();
@@ -38,22 +37,20 @@ class DashboardController extends GetxController{
 
   // Update name
   void updateName(String value) {
-    cioModel.name=value;
+
     update(['nameField']);
   }
 
   // Update company
  void updateCompany(String? value) {
-    if (value != null) {
-      cioModel.companyName=value;
-    }
+
   }
 
 
   // Update mobile
 
   void updateMobile(String value) {
-     cioModel.mobile=value;
+
     update(['mobileField', 'sendOtpButton']);
   }
 
@@ -112,9 +109,6 @@ class DashboardController extends GetxController{
        var result =await AssessmentAPI.verify(mobile: mobileController.text.trim(), otp: otpController.text.trim());
        if(result){
          isOtpVerified = true;
-         cioModel.name = nameController.text.trim();
-         cioModel.companyName = companyController.text.trim();
-         cioModel.mobile = mobileController.text.trim();
        }
      }catch(e) {
      log("error $e");
@@ -140,7 +134,7 @@ class DashboardController extends GetxController{
 
     isOtpSent = false;
     isOtpVerified = false;
-    cioModel=CIOModel();
+
 
     // Clear text editing controllers
     nameController.clear();

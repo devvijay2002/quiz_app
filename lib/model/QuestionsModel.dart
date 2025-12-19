@@ -1,8 +1,11 @@
+import 'package:cio_instructions/constants/api_routes.dart';
+
 class QuestionsModel {
   final int id;
   final String type;
   final String question;
   String answer;
+  String? image;
   final List<String> choices;
 
   QuestionsModel({
@@ -11,22 +14,24 @@ class QuestionsModel {
     required this.question,
     required this.answer,
     required this.choices,
+    this.image,
   });
 
-  // --- ADD THIS METHOD ---
+
   QuestionsModel copyWith({
     int? id,
     String? type,
     String? question,
     String? answer,
     List<String>? choices,
+    String? image,
   }) {
     return QuestionsModel(
       id: id ?? this.id,
       type: type ?? this.type,
       question: question ?? this.question,
       answer: answer ?? this.answer,
-      // strictly copy the list so the new object doesn't reference the old list memory
+      image: image ?? this.image,
       choices: choices ?? List.from(this.choices),
     );
   }
@@ -38,6 +43,7 @@ class QuestionsModel {
       type: json['type'],
       question: json['question'],
       answer: json['answer'] ?? "",
+      image:json['image'] !=null && json['image']!.isNotEmpty ?"$baseUrl/${json['image']}":"",
       choices: List<String>.from(json['choices'] ?? []),
     );
   }
@@ -48,12 +54,13 @@ class QuestionsModel {
       "type": type,
       "question": question,
       "answer": answer,
+      "image": image,
       "choices": choices,
     };
   }
 
   @override
   String toString() {
-    return 'QuestionsModel(id: $id, type: $type, question: $question, answer: $answer, choices: $choices)';
+    return 'QuestionsModel(id: $id, type: $type, question: $question, answer: $answer, image: $image, choices: $choices)';
   }
 }

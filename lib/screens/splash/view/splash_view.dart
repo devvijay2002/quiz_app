@@ -167,7 +167,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                 ),
                 const SizedBox(height: 30),
                 const Text(
-                  "CIO INSTRUCTIONS",
+                  "Quiz Event",
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,

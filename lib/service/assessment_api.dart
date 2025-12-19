@@ -23,7 +23,6 @@ class AssessmentAPI{
         data: {
           "first_name":name,
           "mobile":mobile,
-          "otp":otp,
           "companyName":companyName,
           "form_submission":  questions,
          },
