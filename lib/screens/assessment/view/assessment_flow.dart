@@ -1,25 +1,17 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:cio_instructions/model/QuestionsModel.dart';
 import 'package:cio_instructions/routes/routes.dart';
 import 'package:cio_instructions/screens/dashboard/controller/controller/dashboard_controller.dart';
-import 'package:cio_instructions/screens/thank_you_screen/view/thank_you_page.dart';
+import 'package:cio_instructions/service/assessment_api.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
-import '../../../components/custom_linear_indicator.dart';
-import '../../../components/custom_selection.dart';
-import '../../../components/global_app_bar.dart';
-import '../../../components/input_field.dart';
-import '../../../components/kcustom_button.dart';
 import '../../../constants/colors.dart';
-import '../widgets/page_wrapper.dart';
+
 import '../controller/assessment_controller.dart';
 
-import 'dart:developer';
-
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 
@@ -35,17 +27,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   late final PageController pageController;
   final AssessmentController c = Get.find<AssessmentController>();
   final DashboardController dashboardController = Get.find<DashboardController>();
+  late Future<bool> _futureInitialize;
 
   @override
   void initState() {
     super.initState();
-    _initializeController();
+    _futureInitialize=_initializeAssessment();
   }
 
-  Future<void> _initializeController() async {
-    c.currentPageIndex.value = 0;
-    pageController = PageController(initialPage: c.currentPageIndex.value);
-  }
 
   @override
   void dispose() {
@@ -68,10 +57,12 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           curve: Curves.easeInOut,
         );
       }
+      submitAssessment();
       // Trigger update for Header ID specifically
       c.update(['header']);
     }
   }
+
 
   void prevPage() async {
     if (c.currentPageIndex.value > 0) {
@@ -88,6 +79,23 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         _exitAssessment();
       }
     }
+  }
+
+  void submitAssessment()async{
+    final List<QuestionsModel> answeredQuestions = c.questions.where((q) => q.answer.trim().isNotEmpty).toList();
+    if(answeredQuestions.isEmpty){
+      log("questions is empty");
+      return;
+    };
+    var result =await AssessmentAPI.submitAssessData(
+        name: dashboardController.nameController.text.trim(),
+        mobile: dashboardController.mobileController.text.trim(),
+        otp: dashboardController.otpController.text.trim(),
+        companyName: dashboardController.companyController.text,
+        questions: answeredQuestions);
+    log("result $result");
+
+
   }
 
   void _exitAssessment() {
@@ -130,9 +138,30 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     );
   }
 
+  Future<bool> _initializeAssessment()async{
+    log("initializeAssessment");
+    c.currentPageIndex.value = 0;
+    pageController = PageController(initialPage: c.currentPageIndex.value);
+    try{
+      if(c.rawQuestions.isEmpty){
+        List<QuestionsModel> questions =await AssessmentAPI.getQuestions();
+        if(questions.isNotEmpty){
+          c.setRawQuestions=questions;
+          return true;
+        }
+      }
+      c.initializeQuestions();
+      log("already have raw questions");
+      return true;
+    }catch(e){
+      log("something went wrong initializing assessment");
+    }
+    return false;
+  }
+
+
   @override
   Widget build(BuildContext context) {
-    // We calculate a height for the pageView so it fits in the ScrollView
     final screenHeight = MediaQuery.of(context).size.height;
     final contentHeight = screenHeight * 0.75;
 
@@ -148,61 +177,80 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         child: Scaffold(
           backgroundColor: kLightPurpleBg,
 
-          body: Stack(
-            children: [
+          body: FutureBuilder(
+            future: _futureInitialize,
+            builder: (context, snapshot) {
+              if(snapshot.connectionState==ConnectionState.waiting){
+               return Center(child: CircularProgressIndicator());
+              }
+              if(snapshot.hasError){
+                return Center(child: Text("Something went wrong"));
+              }
+              if(!snapshot.hasData){
+                return Center(child: Text("Something went wrong"));
+              }
+              if(snapshot.data==false){
+                return Center(child: Text("Something went wrong"));
+              }
 
-              SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                child: Column(
-                  children: [
+              return Stack(
+                children: [
 
-                    // 1. HEADER (Outside PageView)
-                    // It will scroll up/down with the page, but won't animate left/right
-                    GetBuilder<AssessmentController>(
-                        id: 'header',
-                        builder: (controller) {
-                          bool isThankYou = controller.currentPageIndex.value >= controller.questions.length;
-                          return _buildStaticHeader(isThankYou: isThankYou);
-                        }
-                    ),
+                  SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    child: Column(
+                      children: [
 
-                    // 2. PAGE VIEW (The Question Cards)
-                    // Wrapped in Transform to overlap the header
-                    Transform.translate(
-                      offset: const Offset(0, -40),
-                      child: SizedBox(
-                        height: contentHeight, // Give it height to render
-                        child: PageView.builder(
-                          controller: pageController,
-                          physics: const NeverScrollableScrollPhysics(), // Disable swipe
-                          itemCount: c.questions.length + 1, // +1 for Thank You screen
-                          itemBuilder: (context, index) {
-
-                            // Thank You Card
-                            if (index == c.questions.length) {
-                              return SingleChildScrollView(child: _buildThankYouCard());
+                        // 1. HEADER (Outside PageView)
+                        // It will scroll up/down with the page, but won't animate left/right
+                        GetBuilder<AssessmentController>(
+                            id: 'header',
+                            builder: (controller) {
+                              bool isThankYou = controller.currentPageIndex.value >= controller.questions.length;
+                              return _buildStaticHeader(isThankYou: isThankYou);
                             }
-
-                            // Question Card
-                            QuestionsModel? question = c.questions.isNotEmpty ? c.questions[index] : null;
-                            if (question == null) return Container();
-
-                            return SingleChildScrollView(
-                              child: Column(
-                                children: [
-                                  _buildQuestionCard(index, question),
-                                  const SizedBox(height: 50), // Bottom padding
-                                ],
-                              ),
-                            );
-                          },
                         ),
-                      ),
+
+                        // 2. PAGE VIEW (The Question Cards)
+                        // Wrapped in Transform to overlap the header
+                        Transform.translate(
+                          offset: const Offset(0, -40),
+                          child: SizedBox(
+                            height: contentHeight, // Give it height to render
+                            child: PageView.builder(
+                              controller: pageController,
+                              physics: const NeverScrollableScrollPhysics(), // Disable swipe
+                              itemCount: c.questions.length + 1, // +1 for Thank You screen
+                              itemBuilder: (context, index) {
+                                log("currentPage $index");
+
+                                // Thank You Card
+                                if (index == c.questions.length) {
+                                  return SingleChildScrollView(child: _buildThankYouCard());
+                                }
+
+                                // Question Card
+                                QuestionsModel? question = c.questions.isNotEmpty ? c.questions[index] : null;
+                                if (question == null) return Container();
+
+                                return SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      _buildQuestionCard(index, question),
+                                      const SizedBox(height: 50), // Bottom padding
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ],
+              );
+            }
           ),
         ),
       ),
@@ -213,7 +261,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   Widget _buildStaticHeader({required bool isThankYou}) {
     return Container(
       width: double.infinity,
-      height: 230,
+      height: 240,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,
@@ -252,6 +300,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                       )
                     ],
                   ),
+                  Text("Your response is valuable to us",style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600,fontSize: 12),),
                   const Spacer(),
 
                   // Progress Bar (Hidden on Thank You Screen)
@@ -269,16 +318,20 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                           child: LinearProgressIndicator(
                             value: (c.currentPageIndex.value + 1) / c.questions.length,
                             minHeight: 8,
+
                             backgroundColor: Colors.black.withOpacity(0.2),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+
+                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         ),
+
                       ],
                     )else
                       Text('Thanks for completing the assessment!', style: GoogleFonts.poppins(fontSize: 14, color: Colors.white)),
-                  const SizedBox(height: 70), // Space reserved for overlapping card
+                  const SizedBox(height: 60), // Space reserved for overlapping card
                 ],
               ),
+
             ),
           ),
         ],

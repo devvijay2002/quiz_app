@@ -1,6 +1,12 @@
+import 'dart:convert';
+import 'dart:developer';
+
 import 'package:cio_instructions/components/kcustom_button.dart';
+import 'package:cio_instructions/model/QuestionsModel.dart';
 import 'package:cio_instructions/routes/routes.dart';
+import 'package:cio_instructions/screens/assessment/controller/assessment_controller.dart';
 import 'package:cio_instructions/screens/dashboard/controller/controller/dashboard_controller.dart';
+import 'package:cio_instructions/service/assessment_api.dart';
 import 'package:cio_instructions/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +24,8 @@ class DashboardView extends StatefulWidget {
 }
 
 class _DashboardViewState extends State<DashboardView> {
-  final DashboardController controller = Get.put(DashboardController());
+  final DashboardController controller = Get.find<DashboardController>();
+  final AssessmentController assessmentController = Get.find<AssessmentController>();
 
   Future<bool?> _showExitDialog() async {
     return await showDialog<bool>(
@@ -45,6 +52,31 @@ class _DashboardViewState extends State<DashboardView> {
       ),
     );
   }
+
+
+  @override
+  void initState() {
+    super.initState();
+    initializeRawQuestions();
+  }
+
+  Future<void> initializeRawQuestions()async{
+    try{
+      if(assessmentController.rawQuestions.isEmpty){
+        List<QuestionsModel> questions = await AssessmentAPI.getQuestions();
+        if(questions.isNotEmpty){
+          assessmentController.setRawQuestions=questions;
+          assessmentController.initializeQuestions();
+        }else{
+        log("error while getting question");
+        }
+      }
+      log("already have raw questions");
+    }catch(e){
+      log("something went wrong ${e.toString()}");
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -154,46 +186,68 @@ class _DashboardViewState extends State<DashboardView> {
 
                           SizedBox(
                             width: double.infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: kNeonPurple,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                elevation: 4,
-                                shadowColor: kNeonPurple.withOpacity(0.4),
-                              ),
-                              onPressed: () {
+                            child: GetBuilder<DashboardController>(
+                              id: 'nextButton',
+                              builder: (_) {
+                                return ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: controller.isSubmitting?Colors.grey[200]:kNeonPurple,
+                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    elevation: 4,
+                                    shadowColor: kNeonPurple.withOpacity(0.4),
+                                  ),
+                                  onPressed: ()async {
+                                    if(controller.isSubmitting)return;
+                                    if (controller.mobileController.text.isEmpty) {
+                                      Utils.showSnack(context, "Please enter mobile number");
+                                      return;
+                                    }
+                                    log("cioModel ${controller.cioModel}");
+                                    try{
+                                      controller.isSubmitting=true;
+                                      controller.update(['nextButton']);
 
-                                if (controller.mobileController.text.isEmpty) {
-                                  Utils.showSnack(context, "Please enter mobile number");
-                                  return;
-                                }
-                                var reqBody ={
-                                  "first_name": controller.nameController.text,
-                                  "last_name": "",
-                                  "email": "",
-                                  "mobile": controller.mobileController.text,
-                                  "form_submission": {
-                                    "form_id": 12,
-                                    "submitted_at": "2025-12-17T15:30:00",
-                                    "questions": [
+                                      var result =await AssessmentAPI.submitAssessData(
+                                          name: controller.nameController.text,
+                                          mobile: controller.mobileController.text,
+                                          otp: controller.otpController.text.trim(),
+                                          companyName: controller.companyController.text,
+                                          questions: []);
+                                      if(result){
+                                        Navigator.pushNamed(context, Routes.assessmentScreen);
+                                      }
+                                    }catch(e){
+                                      log("error # $e");
+                                      Utils.showSnack(context, e.toString());
+                                    }finally{
+                                      controller.isSubmitting=false;
+                                      controller.update(['nextButton']);
+                                    }
+                                  },
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text(
+                                        "Next Step",
+                                        style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white
+                                        ),
+                                      ),
 
-                                    ]
-                                  }
-                                };
-
-                                Navigator.pushNamed(context, Routes.assessmentScreen);
-                              },
-                              child: const Text(
-                                "Next Step",
-                                style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white
-                                ),
-                              ),
+                                      SizedBox(width: 10,),
+                                      if(controller.isSubmitting)...[
+                                        SizedBox(height: 20,width: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2,),)
+                                      ]
+                                    ],
+                                  ),
+                                );
+                              }
                             ),
                           )
                         ],
@@ -314,7 +368,7 @@ class _DashboardViewState extends State<DashboardView> {
     );
   }
 
-  // Company Field
+  /// Company Field
   Widget _buildCompanyDropdown() {
     return _buildLabeledField(
       label: 'Company Name',
@@ -322,7 +376,7 @@ class _DashboardViewState extends State<DashboardView> {
       child: _buildTextField(
         hint: 'Enter Company Name',
         controller: controller.companyController,
-        onChanged: (value) => controller.selectedCompany = value,
+        onChanged: controller.updateCompany,
       ),
     );
   }
@@ -342,7 +396,7 @@ class _DashboardViewState extends State<DashboardView> {
                 inputType: TextInputType.phone,
                 isEnabled: !ctrl.isOtpVerified,
                 controller: controller.mobileController,
-                onChanged: controller.updateMobile,
+                onChanged:(value) =>  controller.updateMobile(value),
                 formatters: [
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(10),
@@ -517,7 +571,7 @@ class _DashboardViewState extends State<DashboardView> {
                   style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
                 ),
                 Text(
-                  'Welcome, ${controller.name}',
+                  'Welcome, ${controller.nameController.text}',
                   style: TextStyle(fontSize: 13, color: Colors.green[800]),
                 ),
               ],

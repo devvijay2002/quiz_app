@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../local_storage/local_storage.dart';
+import '../../../service/assessment_api.dart';
 
 
 
@@ -25,15 +26,15 @@ class AssessmentController extends GetxController {
 
    @override
   void onInit() {
-     initializeQuestions();
+     initializeRawQuestions();
     super.onInit();
   }
 
   void initializeQuestions() async {
-     questions.clear();
-     questions= _questionsList.isEmpty?[]:(jsonDecode(_questionsList) as List<dynamic>).map((e) => QuestionsModel.fromJson(e)).toList();
+    questions.clear();
+    questions = _rawQuestionsList.map((e) => e.copyWith()).toList();
+    update(['page_wrapper']);
   }
-
 
 
 
@@ -55,100 +56,32 @@ class AssessmentController extends GetxController {
     update(['page_wrapper']);
   }
 
-/*  void setChoice(String category, String val) {
-    switch (category) {
-      case 'veg': data.fruitVegFreq = val; break;
-      case 'fast': data.fastFoodFreq = val; break;
-      case 'sugar': data.sugarDrinkFreq = val; break;
-      case 'salt': data.saltIntake = val; break;
-      case 'exercise': data.exerciseWeekly = val; break;
-      case 'tobacco':data.tobaccoStatus = val;break;
-      case 'tobacco_mode': data.tobaccoMode = val; break;
-      case 'alcohol': data.alcoholStatus = val; break;
-      case 'sleep': data.sleepDuration = val; break;
-      case 'sleepQ': data.sleepQuality = val; break;
-      case 'stress': data.stressLevel = val; break;
-      case 'depression': data.depressionSymptoms = val; break;
-      case 'fam_heart': data.familyHeartHistory = val; break;
-      case 'fam_dia': data.familyDiabetesHistory = val; break;
-      case 'fam_stroke': data.familyStrokeHistory = val; break;
-    }
-   // saveData();
-    update(['choice_$category', 'progress_card']);
-  }*/
 
 
+  List<QuestionsModel> get rawQuestions => _rawQuestionsList;
 
-  final _questionsList='''[
-  {
-    "id": 1,
-    "type": "text_input",
-    "question": "What is the primary goal of your IT strategy for the upcoming fiscal year?",
-    "answer": "",
-    "icon":"",
-    "choices": []
-  },
-  {
-    "id": 2,
-    "type": "single_choice",
-    "question": "Which cybersecurity framework is your organization currently aligned with?",
-    "answer": "",
-    "icon":"",
-    "choices": [
-      "NIST",
-      "ISO 27001",
-      "SOC 2",
-      "None / In Progress"
-    ]
-  },
-  {
-    "id": 3,
-    "type": "single_choice",
-    "question": "What percentage of the IT budget is allocated to innovation versus maintenance?",
-    "answer": "",
-    "icon":"",
-    "choices": [
-      "Less than 10%",
-      "10% - 30%",
-      "30% - 50%",
-      "More than 50%"
-    ]
-  },
-  {
-    "id": 4,
-    "type": "text_input",
-    "question": "Describe your current disaster recovery time objective (RTO).",
-    "answer": "",
-    "icon":"",
-    "choices": []
-  },
-  {
-    "id": 5,
-    "type": "single_choice",
-    "question": "How is the IT department structured regarding cloud adoption?",
-    "answer": "",
-    "icon":"",
-    "choices": [
-      "Fully On-Premise",
-      "Hybrid Cloud",
-      "Cloud First",
-      "Cloud Native"
-    ]
-  },
-  {
-    "id": 6,
-    "type": "single_choice",
-    "question": "Which of the following emerging technologies are you piloting? (Select all that apply)",
-    "answer": "",
-    "icon":"",
-    "choices": [
-      "Generative AI / LLMs",
-      "Blockchain",
-      "IoT (Internet of Things)",
-      "Edge Computing",
-      "None"
-    ]
+  set setRawQuestions(List<QuestionsModel> value) {
+    _rawQuestionsList = value;
   }
-]''';
+
+  List<QuestionsModel> _rawQuestionsList=[];
+
+
+  Future<void> initializeRawQuestions()async{
+    try{
+      if(rawQuestions.isEmpty){
+        List<QuestionsModel> questions = await AssessmentAPI.getQuestions();
+        if(questions.isNotEmpty){
+          _rawQuestionsList=questions;
+          initializeQuestions();
+        }else{
+          log("error while getting question");
+        }
+      }
+      log("already have raw questions");
+    }catch(e){
+      log("something went wrong ${e.toString()}");
+    }
+  }
 
 }

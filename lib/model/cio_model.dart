@@ -1,10 +1,8 @@
-
-
 class CIOModel {
-  final String name;
-  final String companyName;
-  final String mobile;
-  final List<AssessmentItem>? assessment;
+  String name;
+  String companyName;
+  String mobile;
+  List<AssessmentItem>? assessment;
 
   CIOModel({
     this.name = "",
@@ -14,10 +12,12 @@ class CIOModel {
   });
 
   factory CIOModel.fromJson(Map<String, dynamic> json) => CIOModel(
-    name: json['name'],
-    companyName: json['company_name'],
-    mobile: json['mobile'],
-    assessment: json['assessment']?.map((e) => AssessmentItem.fromJson(e))?.toList(),
+    name: json['name']??'',
+    companyName: json['company_name']??'',
+    mobile: json['mobile']??'',
+    assessment: json['assessment'] !=null?json['assessment']
+        ?.map<AssessmentItem>((e) => AssessmentItem.fromJson(e))
+        .toList():[]
   );
 
   Map<String, dynamic> toJson() => {
@@ -26,6 +26,16 @@ class CIOModel {
     'mobile': mobile,
     'assessment': assessment?.map((e) => e.toJson()).toList(),
   };
+
+  @override
+  String toString() {
+    return 'CIOModel('
+        'name: $name, '
+        'companyName: $companyName, '
+        'mobile: $mobile, '
+        'assessment: $assessment'
+        ')';
+  }
 }
 
 class AssessmentItem {
@@ -44,11 +54,11 @@ class AssessmentItem {
   });
 
   factory AssessmentItem.fromJson(Map<String, dynamic> json) => AssessmentItem(
-    id: json['id'],
+    id: json['id']??1,
     type: json['type'],
     question: json['question'],
     answer: json['answer'],
-    choices: json['choices']?.map((e) => e)?.toList(),
+    choices: json['choices']?.map<String>((e) => e.toString()).toList(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -56,7 +66,17 @@ class AssessmentItem {
     'type': type,
     'question': question,
     'answer': answer,
-    'choices': choices?.map((e) => e).toList(),
+    'choices': choices?.toList(),
   };
-}
 
+  @override
+  String toString() {
+    return 'AssessmentItem('
+        'id: $id, '
+        'type: $type, '
+        'question: $question, '
+        'answer: $answer, '
+        'choices: $choices'
+        ')';
+  }
+}

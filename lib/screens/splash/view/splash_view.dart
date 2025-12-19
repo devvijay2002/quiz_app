@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:cio_instructions/routes/routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 
 const Color kNeonPurple = Color(0xff913a81);
@@ -36,6 +37,15 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
   void initState() {
     super.initState();
 
+    // Configure status bar
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+    );
+
     // Animation for the floating dots
     _controller = AnimationController(
       vsync: this,
@@ -61,17 +71,23 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          // 1. Main Gradient Background
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: kPrimaryGradient,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        body: Stack(
+          children: [
+            // 1. Main Gradient Background
+            Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: kPrimaryGradient,
+              ),
             ),
-          ),
 
           // 2. Texture Circles (Matching your Dashboard Header)
           // Top Right Large Circle
@@ -161,7 +177,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  "Prepare for your assessment",
+                  "Your response is valuable for us.",
                   style: TextStyle(
                     fontSize: 16,
                     color: Colors.white.withOpacity(0.8),
@@ -189,6 +205,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
             ),
           ),
         ],
+      ),
       ),
     );
   }

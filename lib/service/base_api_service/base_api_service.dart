@@ -43,6 +43,7 @@ class BaseAPIService {
     log("this is request body :$data");
     log("this is request header :$header");
     try {
+
       final response = await http.post(
         url,
         headers: header,
@@ -164,12 +165,13 @@ class BaseAPIService {
 
     final message = body['message'] ?? "Something went wrong";
 
-    if (response.statusCode == 200 || response.statusCode == 201 && showSuccessMsg! && message.isNotEmpty) {
+    if ((response.statusCode == 200 || response.statusCode == 201) && showSuccessMsg! && message.isNotEmpty) {
+      log('showing success msg');
       Utils.showSnack(Get.context, message);
-    }else if(showErrorMsg! && message.isNotEmpty){
+    }else if (response.statusCode != 200 && response.statusCode != 201 && showErrorMsg! && message.isNotEmpty) {
+      log("showing error msg");
       Utils.showSnack(Get.context, message);
     }
-
     return {
       "success": response.statusCode == 200 || response.statusCode == 201,
       "statusCode": response.statusCode,

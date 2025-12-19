@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:cio_instructions/model/cio_model.dart';
+import 'package:cio_instructions/service/assessment_api.dart';
 import 'package:cio_instructions/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
@@ -14,17 +15,14 @@ class DashboardController extends GetxController{
   final TextEditingController mobileController = TextEditingController();
   final TextEditingController otpController = TextEditingController();
 
-  // Form fields
-  String name = '';
-  String selectedCompany = '';
-  String mobile = '';
-  String otp = '';
+
 
   // OTP state
   bool isOtpSent = false;
   bool isOtpVerified = false;
   bool isSendingOtp =false;
   bool isVerifyingOtp =false;
+  bool isSubmitting =false;
 
   // Company list
   final List<String> companies = [
@@ -40,31 +38,30 @@ class DashboardController extends GetxController{
 
   // Update name
   void updateName(String value) {
-    name = value;
+    cioModel.name=value;
     update(['nameField']);
   }
 
   // Update company
-  void updateCompany(String? value) {
+ void updateCompany(String? value) {
     if (value != null) {
-      selectedCompany = value;
-      update(['companyDropdown']);
+      cioModel.companyName=value;
     }
   }
+
 
   // Update mobile
 
   void updateMobile(String value) {
-    mobile = value;
-    name = value; // Keep your existing logic if needed
-    update(['mobileField', 'sendOtpButton']); // Update both mobile field and button
+     cioModel.mobile=value;
+    update(['mobileField', 'sendOtpButton']);
   }
 
-  bool get isMobileValid => mobile.length == 10;
+  bool get isMobileValid => mobileController.text.length == 10;
 
   // Update OTP
   void updateOtp(String value) {
-    otp = value;
+    otpController.text = value;
     update(['otpField']);
   }
 
@@ -72,7 +69,7 @@ class DashboardController extends GetxController{
   Future<void> sendOtp({required BuildContext context}) async {
     FocusScope.of(context).unfocus();
     if(isSendingOtp)return;
-    if (mobile.isEmpty || mobile.length < 10) {
+    if (mobileController.text.isEmpty || mobileController.text.length < 10) {
       Utils.showSnack(
          Get.context!,
         'Please enter a valid mobile number',
@@ -83,10 +80,13 @@ class DashboardController extends GetxController{
 
     try{
       isSendingOtp=true;
-
       update(['otpSection', 'sendOtpButton']);
-      await Future.delayed(const Duration(seconds: 1));
-      isOtpSent = true;
+     var result =await AssessmentAPI.sendOtp(mobile: mobileController.text.trim());
+     if(result){
+       isOtpSent = true;
+     }else{
+       isOtpSent = false;
+     }
     }catch(e){
       log("error $e");
     }finally{
@@ -98,7 +98,7 @@ class DashboardController extends GetxController{
   // Verify OTP
   Future<void> verifyOtp({required BuildContext context}) async {
     FocusScope.of(context).unfocus();
-    if (otp.isEmpty || otp.length < 4) {
+    if (otpController.text.isEmpty || otpController.text.length < 4) {
 
       return;
     }
@@ -109,18 +109,12 @@ class DashboardController extends GetxController{
        isVerifyingOtp=true;
        update(['otpSection']);
        // Simulate OTP verification (in real app, verify with backend)
-       await Future.delayed(const Duration(seconds: 5));
-
-       // For demo, accept any 4-6 digit OTP
-       if (otp.length >= 4) {
+       var result =await AssessmentAPI.verify(mobile: mobileController.text.trim(), otp: otpController.text.trim());
+       if(result){
          isOtpVerified = true;
-
-         // Save to CIO Model
-         cioModel = CIOModel(
-           name: name,
-           companyName: selectedCompany,
-           mobile: mobile,
-         );
+         cioModel.name = nameController.text.trim();
+         cioModel.companyName = companyController.text.trim();
+         cioModel.mobile = mobileController.text.trim();
        }
      }catch(e) {
      log("error $e");
@@ -137,16 +131,13 @@ class DashboardController extends GetxController{
     FocusScope.of(Get.context!).unfocus();
     isOtpSent = false;
     isOtpVerified = false;
-    otp = '';
+    otpController.text = '';
     update(['otpSection', 'sendOtpButton', 'mobileField', 'successMessage']);
   }
 
 
   void cleanDashboardController({bool isUpdate=false}){
-    name = '';
-    selectedCompany = '';
-    mobile = '';
-    otp = '';
+
     isOtpSent = false;
     isOtpVerified = false;
     cioModel=CIOModel();

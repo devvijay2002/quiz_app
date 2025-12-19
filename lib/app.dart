@@ -27,7 +27,7 @@ class _AppState extends State<App> {
     AppBarTheme appBarTheme = AppBarTheme(
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
       ),
     );
     return GetMaterialApp(
