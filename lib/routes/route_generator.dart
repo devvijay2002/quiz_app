@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:cio_instructions/routes/routes.dart';
 import 'package:cio_instructions/screens/assessment/view/assessment_flow.dart';
 import 'package:cio_instructions/screens/dashboard/view/dashboard_view.dart';
-import 'package:cio_instructions/screens/thank_you_screen/view/thank_you_page.dart';
 import 'package:flutter/cupertino.dart';
 import '../screens/splash/view/splash_view.dart';
 import 'fade_route_transition.dart';

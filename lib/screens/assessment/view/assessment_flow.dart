@@ -168,10 +168,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     return false;
   }
 
+
+  List<String> surprisesIcons=[
+
+  ];
+
   @override
   Widget build(BuildContext context) {
-    // Get keyboard height
-    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
+
 
     return PopScope(
       canPop: false,
@@ -184,7 +188,6 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
           backgroundColor: kLightPurpleBg,
-          // Important: Let scaffold handle resizing
           resizeToAvoidBottomInset: true,
           body: FutureBuilder(
               future: _futureInitialize,
@@ -200,14 +203,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
                 return Column(
                   children: [
-                    // Main Scrollable Content
+
                     Expanded(
                       child: SingleChildScrollView(
-                        controller: _scrollController, // Add controller here
+                        controller: _scrollController,
                         physics: const ClampingScrollPhysics(),
                         child: Column(
                           children: [
-                            // 1. HEADER
+
                             GetBuilder<AssessmentController>(
                                 id: 'header',
                                 builder: (controller) {
@@ -218,7 +221,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                                       isThankYou: isThankYou);
                                 }),
 
-                            // 2. Cards (Overlapping Header)
+
                             Transform.translate(
                               offset: const Offset(0, -40),
                               child: GetBuilder<AssessmentController>(
@@ -250,14 +253,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                       ),
                     ),
 
-                    // Fixed Bottom Buttons (Outside ScrollView, inside Column)
+
                     SafeArea(
                       child: GetBuilder<AssessmentController>(
                         id: 'bottom_buttons',
                         builder:  (_) {
                           int currentIndex = c.currentPageIndex.value;
                       
-                          // Hide buttons on Thank You screen
+
                           if (currentIndex >= c.questions. length) {
                             return const SizedBox.shrink();
                           }
@@ -339,7 +342,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     );
   }
 
-  // --- Static Header ---
+  /// --- Static Header ---
   Widget _buildStaticHeader({required bool isThankYou}) {
     return Container(
       width: double.infinity,
@@ -430,7 +433,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     );
   }
 
-  // --- Question Card (Without Buttons) ---
+  /// --- Question Card (Without Buttons) ---
   Widget _buildQuestionCard(int index, QuestionsModel question) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -502,7 +505,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     );
   }
 
-  // --- Input Widgets ---
+  /// --- Input Widgets ---
   Widget _buildStyledTextField(QuestionsModel question, int index) {
     return TextFormField(
       initialValue: question.answer,
@@ -574,7 +577,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     );
   }
 
-  // --- Thank You Card ---
+  /// --- Thank You Card ---
   Widget _buildThankYouCard() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -614,7 +617,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             ),
             const SizedBox(height: 12),
             const Text(
-              "Lorem Ipsum is simply dummy text of the printing and typesetting industry",
+              "We value your contribution. Please accept this exclusive gift as a gesture of our gratitude.",
               textAlign: TextAlign. center,
               style: TextStyle(fontSize: 15, color: Colors.grey),
             ),

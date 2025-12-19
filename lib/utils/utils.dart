@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/material.dart';
 
 
@@ -29,6 +30,14 @@ class Utils{
     }
   }
 
+
+  String getRandomString(List<String> list) {
+    if (list.isEmpty) return '';
+
+    final random = Random();
+    int i = random.nextInt(list.length);
+    return list[i];
+  }
 
 
 }

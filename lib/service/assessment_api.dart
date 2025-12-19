@@ -124,7 +124,7 @@ class AssessmentAPI{
         for(var question in result['data']['Data'] as List){
           questions.add(QuestionsModel.fromJson(question));
         }
-        return questions;
+        return questions.reversed.toList();
       } else {
         log("ERROR MESSAGE: ${result['message']}");
         return [];
