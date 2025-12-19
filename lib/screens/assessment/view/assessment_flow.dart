@@ -30,7 +30,6 @@ class AssessmentScreen extends StatefulWidget {
 }
 
 class _AssessmentScreenState extends State<AssessmentScreen> {
-  //late final PageController pageController;
   final AssessmentController c = Get. find<AssessmentController>();
   final DashboardController dashboardController = Get.find<DashboardController>();
   late Future<bool> _futureInitialize;
@@ -41,41 +40,20 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     _futureInitialize = _initializeAssessment();
   }
 
-  @override
-  void dispose() {
- //   pageController.dispose();
-    super.dispose();
-  }
-
   // --- Navigation Logic ---
   void nextPage() async {
     FocusScope.of(context).unfocus();
-    if (c.currentPageIndex.value < c.questions.length) {
-      if (c.currentPageIndex.value == c.questions.length - 1) {
-        c.currentPageIndex.value++;
-      //  pageController.jumpToPage(c.currentPageIndex.value);
-      } else {
-        c.currentPageIndex.value++;
-     /*  pageController.animateToPage(
-          c.currentPageIndex.value,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        );*/
-      }
+    if (c.currentPageIndex. value < c.questions.length) {
+      c.currentPageIndex.value++;
       submitAssessment();
-      c.update(['header','page_wrapper']);
+      c.update(['header', 'page_wrapper', 'bottom_buttons']);
     }
   }
 
   void prevPage() async {
     if (c.currentPageIndex.value > 0) {
       c.currentPageIndex.value--;
- /*    pageController.animateToPage(
-        c.currentPageIndex.value,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );*/
-      c.update(['header','page_wrapper']);
+      c.update(['header', 'page_wrapper', 'bottom_buttons']);
     } else {
       bool?  shouldPop = await _showConfirmDialog2() ?? false;
       if (shouldPop) {
@@ -102,21 +80,21 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
   void _exitAssessment() {
     c.initializeQuestions();
-    dashboardController.cleanDashboardController();
+    dashboardController. cleanDashboardController();
     if (mounted)
       Navigator.pushNamedAndRemoveUntil(
           context, Routes.dashboardScreen, (route) => false);
   }
 
   Future<bool> _onWillPop() async {
-    bool?  shouldPop = await _showConfirmDialog2() ?? false;
+    bool? shouldPop = await _showConfirmDialog2() ?? false;
     if (shouldPop) {
       _exitAssessment();
     }
     return false;
   }
 
-  Future<bool?> _showConfirmDialog2() async {
+  Future<bool? > _showConfirmDialog2() async {
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -128,7 +106,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child:  const Text("No", style: TextStyle(color: Colors.grey)),
+            child: const Text("No", style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -147,7 +125,6 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   Future<bool> _initializeAssessment() async {
     log("initializeAssessment");
     c.currentPageIndex.value = 0;
-   // pageController = PageController(initialPage: c.currentPageIndex.value);
     try {
       if (c.rawQuestions.isEmpty) {
         List<QuestionsModel> questions = await AssessmentAPI.getQuestions();
@@ -181,60 +158,153 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
           backgroundColor: kLightPurpleBg,
+          // Important: Let scaffold handle resizing
+          resizeToAvoidBottomInset: true,
           body: FutureBuilder(
               future: _futureInitialize,
               builder: (context, snapshot) {
                 if (snapshot. connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                if (snapshot. hasError ||
+                if (snapshot.hasError ||
                     !snapshot.hasData ||
                     snapshot.data == false) {
                   return const Center(child: Text("Something went wrong"));
                 }
 
-                return SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: Column(
-                    children: [
-                      // 1. HEADER (Static, doesn't animate sideways)
-                      GetBuilder<AssessmentController>(
-                          id: 'header',
-                          builder: (controller) {
-                            bool isThankYou =
-                                controller.currentPageIndex.value >=
-                                    controller.questions.length;
-                            return _buildStaticHeader(isThankYou:  isThankYou);
-                          }),
+                return Column(
+                  children: [
+                    // Main Scrollable Content
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: Column(
+                          children: [
+                            // 1. HEADER
+                            GetBuilder<AssessmentController>(
+                                id: 'header',
+                                builder: (controller) {
+                                  bool isThankYou =
+                                      controller.currentPageIndex.value >=
+                                          controller.questions.length;
+                                  return _buildStaticHeader(
+                                      isThankYou: isThankYou);
+                                }),
 
-                      // 2. PAGEVIEW with Cards (Overlapping Header)
-                      Transform.translate(
-                        offset: const Offset(0, -40),
-                        child: GetBuilder<AssessmentController>(
-                          id: 'page_wrapper',
-                          builder:  (_) {
-                            // Calculate current question
-                            int currentIndex = c.currentPageIndex.value;
+                            // 2. Cards (Overlapping Header)
+                            Transform.translate(
+                              offset: const Offset(0, -40),
+                              child: GetBuilder<AssessmentController>(
+                                id: 'page_wrapper',
+                                builder: (_) {
+                                  int currentIndex = c.currentPageIndex.value;
 
-                            // Show Thank You Card
-                            if (currentIndex >= c.questions.length) {
-                              return _buildThankYouCard();
-                            }
+                                  // Show Thank You Card
+                                  if (currentIndex >= c.questions.length) {
+                                    return _buildThankYouCard();
+                                  }
 
-                            // Show Question Card
-                            QuestionsModel? question =
-                            c.questions. isNotEmpty ? c.questions[currentIndex] : null;
-                            if (question == null) return Container();
+                                  // Show Question Card
+                                  QuestionsModel?  question =
+                                  c.questions. isNotEmpty
+                                      ? c.questions[currentIndex]
+                                      : null;
+                                  if (question == null) return Container();
 
-                            return _buildQuestionCard(currentIndex, question);
-                          },
+                                  return _buildQuestionCard(
+                                      currentIndex, question);
+                                },
+                              ),
+                            ),
+
+                            // 3. Bottom Padding for Fixed Buttons
+                            const SizedBox(height: 100),
+                          ],
                         ),
                       ),
+                    ),
 
-                      // 3. Bottom Padding for Keyboard
-                      SizedBox(height: bottomPadding + 60),
-                    ],
-                  ),
+                    // Fixed Bottom Buttons (Outside ScrollView, inside Column)
+                    GetBuilder<AssessmentController>(
+                      id: 'bottom_buttons',
+                      builder: (_) {
+                        int currentIndex = c.currentPageIndex.value;
+
+                        // Hide buttons on Thank You screen
+                        if (currentIndex >= c.questions.length) {
+                          return const SizedBox. shrink();
+                        }
+
+                        return Container(
+
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius:  10,
+                                offset:  const Offset(0, -5),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              if (currentIndex > 0)
+                                Expanded(
+                                  child:  OutlinedButton(
+                                    onPressed: prevPage,
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 15),
+                                      side:
+                                      BorderSide(color: Colors.grey[400]!),
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                          BorderRadius.circular(14)),
+                                    ),
+                                    child: Text("Previous",
+                                        style:  TextStyle(
+                                            color: Colors.grey[600])),
+                                  ),
+                                ),
+                              if (currentIndex > 0) const SizedBox(width: 16),
+                              Expanded(
+                                flex: 2,
+                                child: ElevatedButton(
+                                  onPressed: nextPage,
+                                  style:  ElevatedButton.styleFrom(
+                                    backgroundColor: kNeonPurple,
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 15),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(14)),
+                                    elevation: 4,
+                                    shadowColor: kNeonPurple. withOpacity(0.4),
+                                  ),
+                                  child:  const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text("Next",
+                                          style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold)),
+                                      SizedBox(width: 8),
+                                      Icon(Icons.arrow_forward_rounded,
+                                          color: Colors.white, size: 20),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 );
               }),
         ),
@@ -242,39 +312,32 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     );
   }
 
-  // --- Static Header (Updates via GetBuilder, doesn't slide) ---
+  // --- Static Header ---
   Widget _buildStaticHeader({required bool isThankYou}) {
     return Container(
       width: double.infinity,
       height: 240,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin:  Alignment.bottomCenter,
+          begin: Alignment.bottomCenter,
           end: Alignment. topCenter,
           colors: [kNeonPurple, kDeepPurple],
         ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius. circular(0),
-          bottomRight: Radius.circular(0),
-        ),
       ),
       child: Stack(
-        children:  [
-          // Texture Circles
-          Positioned(top: -60, right: -60, child:  _circleTexture(220, 0.1)),
-          Positioned(bottom:  60, left: -40, child:  _circleTexture(160, 0.05)),
-
-          // Content
+        children: [
+          Positioned(top: -60, right: -60, child: _circleTexture(220, 0.1)),
+          Positioned(bottom: 60, left: -40, child: _circleTexture(160, 0.05)),
           SafeArea(
-            child: Padding(
+            child:  Padding(
               padding:
-              const EdgeInsets.symmetric(horizontal: 24.0, vertical: 10),
+              const EdgeInsets. symmetric(horizontal: 24.0, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children:  [
+                    children: [
                       const Text(
                         "Assessment",
                         style: TextStyle(
@@ -294,8 +357,6 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                           fontWeight: FontWeight.w600,
                           fontSize: 12)),
                   const Spacer(),
-
-                  // Progress Bar (Hidden on Thank You Screen)
                   if (! isThankYou)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,12 +370,11 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(10),
                           child: LinearProgressIndicator(
-                            value:  (c.currentPageIndex.value + 1) /
+                            value: (c.currentPageIndex.value + 1) /
                                 c.questions.length,
                             minHeight: 8,
                             backgroundColor: Colors.black.withOpacity(0.2),
-                            valueColor:
-                            const AlwaysStoppedAnimation<Color>(
+                            valueColor: const AlwaysStoppedAnimation<Color>(
                                 Colors.white),
                           ),
                         ),
@@ -324,8 +384,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                     Text('Thanks for completing the assessment!',
                         style: GoogleFonts.poppins(
                             fontSize: 14, color: Colors.white)),
-                  const SizedBox(
-                      height: 60), // Space reserved for overlapping card
+                  const SizedBox(height: 60),
                 ],
               ),
             ),
@@ -340,13 +399,12 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       width: size,
       height: size,
       decoration: BoxDecoration(
-          color: Colors.white. withOpacity(opacity), shape: BoxShape.circle),
+          color: Colors.white.withOpacity(opacity), shape: BoxShape.circle),
     );
   }
 
-  // --- Question Card ---
+  // --- Question Card (Without Buttons) ---
   Widget _buildQuestionCard(int index, QuestionsModel question) {
-    log("image ${question.image}");
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Container(
@@ -363,13 +421,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, // Don't expand unnecessarily
+          crossAxisAlignment:  CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             if (question.image != null && question.image!.isNotEmpty) ...[
               Center(
                 child: Container(
-                  constraints: const BoxConstraints(maxHeight: 140, maxWidth: 270),
+                  constraints:
+                  const BoxConstraints(maxHeight: 140, maxWidth: 270),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
@@ -378,12 +437,11 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                           blurRadius: 10,
                           offset: const Offset(0, 5),
                         )
-                      ]
-                  ),
+                      ]),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius. circular(16),
                     child: KCustomImageNetwork(
-                      imageUrl: question.image ?? '',
+                      imageUrl: question.image ??  '',
                     ),
                   ),
                 ),
@@ -399,66 +457,16 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 height: 1.4,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height:  24),
 
             // Input Fields
             Column(
               children: [
-                if (question.type == 'text_input')
+                if (question.type.toLowerCase() == 'text_input')
                   _buildStyledTextField(question, index),
-
-                if (question.type == 'single_choice')
+                if (question. type.toLowerCase() == 'single_choice')
                   ... question.choices
                       .map((choice) => _buildSelectionOption(choice, question, index)),
-              ],
-            ),
-
-            const SizedBox(height: 30),
-
-            Row(
-              children: [
-                if (index > 0)
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: prevPage,
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                        side: BorderSide(color:  Colors.grey[400]!),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                      ),
-                      child: Text("Previous",
-                          style: TextStyle(color: Colors.grey[600])),
-                    ),
-                  ),
-                if (index > 0) const SizedBox(width: 16),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: nextPage,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kNeonPurple,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
-                      elevation: 4,
-                      shadowColor: kNeonPurple.withOpacity(0.4),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment:  MainAxisAlignment.center,
-                      children: [
-                        Text("Next",
-                            style:  TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold)),
-                        SizedBox(width:  8),
-                        Icon(Icons.arrow_forward_rounded,
-                            color: Colors.white, size: 20),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
           ],
@@ -468,7 +476,6 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   }
 
   // --- Input Widgets ---
-
   Widget _buildStyledTextField(QuestionsModel question, int index) {
     return TextFormField(
       initialValue: question.answer,
@@ -483,13 +490,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             borderRadius: BorderRadius.circular(12),
             borderSide:  const BorderSide(color: kNeonPurple, width: 1)),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color:  kNeonPurple, width: 1.5)),
+            borderRadius:  BorderRadius.circular(12),
+            borderSide: const BorderSide(color: kNeonPurple, width: 1.5)),
         contentPadding: const EdgeInsets.all(16),
       ),
       maxLines: 6,
     );
   }
+
 
   Widget _buildSelectionOption(
       String choice, QuestionsModel question, int index) {
@@ -498,7 +506,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       onTap: () => c.setInput(choice, index),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical:  14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected ?  kNeonPurple. withOpacity(0.1) : Colors.white,
           border: Border.all(
@@ -516,11 +524,11 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(
                     color: isSelected ? kNeonPurple : Colors.grey[400]!,
-                    width:  2),
-                color: isSelected ?  kNeonPurple : Colors.transparent,
+                    width: 2),
+                color: isSelected ? kNeonPurple : Colors.transparent,
               ),
               child: isSelected
-                  ?  const Icon(Icons.check, size: 14, color: Colors.white)
+                  ? const Icon(Icons.check, size: 14, color: Colors.white)
                   : null,
             ),
             const SizedBox(width: 12),
@@ -530,7 +538,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 style:  TextStyle(
                   fontSize:  15,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  color: isSelected ? kNeonPurple :  Colors.black87,
+                  color: isSelected ? kNeonPurple : Colors. black87,
                 ),
               ),
             ),
@@ -571,7 +579,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             ),
             const SizedBox(height: 30),
             Text(
-              'Thank You! ',
+              'Thank You!',
               style: GoogleFonts.poppins(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -591,7 +599,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 onPressed: _exitAssessment,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: kPrimaryColor,
-                  padding:  const EdgeInsets.symmetric(vertical: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
                 ),
