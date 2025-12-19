@@ -31,7 +31,7 @@ class _AppState extends State<App> {
       ),
     );
     return GetMaterialApp(
-      title: 'CIO Instructions',
+      title: 'Quiz Event',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.system,
       initialBinding: AppBindings(),
