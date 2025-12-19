@@ -538,7 +538,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             ),
             const SizedBox(height: 12),
             const Text(
-              "Your responses have been recorded.",
+              "Lorem Ipsum is simply dummy text of the printing and typesetting industry",
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, color: Colors.grey),
             ),

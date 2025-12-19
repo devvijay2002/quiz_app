@@ -320,11 +320,12 @@ class _DashboardViewState extends State<DashboardView> {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      "Fill in your details to begin",
+                      "Fill your details to begin",
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.white70,
                       ),
+
                     ),
                   ],
                 ),
