@@ -612,6 +612,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   /// --- Input Widgets ---
   Widget _buildStyledTextField(QuestionsModel question, int index) {
     return TextFormField(
+      key: Key(index.toString()),
       initialValue: question.answer,
       onChanged: (v) => c.setInput(v, index),
       style: const TextStyle(fontSize: 16),

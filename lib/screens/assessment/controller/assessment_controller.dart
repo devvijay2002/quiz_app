@@ -54,6 +54,7 @@ class AssessmentController extends GetxController {
   void setInput(String val,quesIndex) {
     questions[quesIndex].answer=val;
     update(['page_wrapper']);
+
   }
 
 
